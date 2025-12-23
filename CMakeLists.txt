@@ -1,16 +1,18 @@
 cmake_minimum_required(VERSION 3.14)
 
 # Set the project name and version
-project(HelloWorld VERSION 1.0)
+project(Scheduler VERSION 1.0)
 
 # Specify the C++ standard
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
-# Add the executable
-add_executable(hello_world src/main.cpp)
+# Add scheduler executable - includes all files from src/scheduler
+file(GLOB SCHEDULER_SOURCES "src/scheduler/*.cpp" "src/scheduler/*.h" "src/scheduler/*.hpp")
+add_executable(scheduler src/main.cpp ${SCHEDULER_SOURCES})
+target_include_directories(scheduler PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/scheduler)
 
-# --- GoogleTest (for integration tests that run the built binary) ---
+# --- GoogleTest ---
 include(FetchContent)
 FetchContent_Declare(
 	googletest
@@ -21,16 +23,8 @@ FetchContent_MakeAvailable(googletest)
 
 enable_testing()
 
-# Test that runs the built binary. The test source will launch the binary by path.
-add_executable(test_binary tests/test_binary.cpp)
-target_link_libraries(test_binary PRIVATE GTest::gtest)
+# Scheduler executable tests
+add_executable(test_scheduler tests/test_scheduler.cpp)
+target_link_libraries(test_scheduler PRIVATE GTest::gtest_main)
+add_test(NAME scheduler_test COMMAND test_scheduler WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
-# Provide the path to the built executable to the test via a compile definition.
-if (WIN32)
-	# Visual Studio places executables in configuration subfolders (Debug/Release)
-	set(EXE_SUBDIR $<CONFIG>)
-else()
-	set(EXE_SUBDIR "")
-endif()
-
-add_test(NAME run_hello_binary COMMAND test_binary $<TARGET_FILE:hello_world>)
